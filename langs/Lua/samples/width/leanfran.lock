@@ -1,0 +1,61 @@
+{
+  "format": "leanfran-lock",
+  "version": 2,
+  "languages": {
+    "lua": {
+      "inputs": {
+        "compiler": "5/4.35.0",
+        "library": "d402c91540a154ddfa4a807601950381322253cc16e7b81f74a0a33df093bd32",
+        "host": "0b609ada71f1a51460a8d7927dcd5be06c475965c9f9c1b34643ab2c939f06df",
+        "proofs": "8216059d57f346207290094385c61e082ba5e15a4eee0a6dbf3f9e7a9904ff1e"
+      },
+      "blocks": [
+        {
+          "name": "width",
+          "source": "width.lua",
+          "hash": "1ed1ad0db7b3250a86e1131e5adb6b33219a2918eb7307cf320bac4cf729ce0b"
+        }
+      ],
+      "theorems": [],
+      "functions": [
+        {
+          "id": "width",
+          "source": "width.lua",
+          "hash": "1b646b931ddc655755e4acb0550065093e461a089a03222cb1c624bb03bf87ae",
+          "model": "LeanLuaModel.width",
+          "dependencies": [],
+          "obligations": [
+            {
+              "label": "bounds",
+              "status": "proved",
+              "axioms": ["Classical.choice", "Quot.sound", "propext"],
+              "file": "lean/Proofs/Width.lean",
+              "line": 19
+            },
+            {
+              "label": "refines",
+              "status": "proved",
+              "axioms": ["Classical.choice", "Quot.sound", "propext"],
+              "file": "lean/Proofs/Width.lean",
+              "line": 13
+            }
+          ],
+          "data": {
+            "lua": "5.4.9",
+            "prototype": {
+              "captures": [],
+              "constants": [],
+              "first": 8,
+              "last": 13,
+              "lines": [9, 9, 10, 12, 13],
+              "params": 2,
+              "slots": 2,
+              "vararg": 0,
+              "words": [65594, 2147483704, 131144, 131272, 65863]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

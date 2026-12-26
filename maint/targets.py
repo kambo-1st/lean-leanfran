@@ -8,7 +8,8 @@ A target is a value of `leanfran --lang`. maint/targets/<id>.toml has these keys
 
 - `id`: the value of `--lang`. `dir`: the directory below langs/ and maint/.
 - `kind`: `host` for a host language, `synthesis` for the others.
-- `standalone`: a host with no package or embedded blocks.
+- `standalone`: a host with no separate package.
+- `embed`: a standalone host that also supports the shared verification commands.
 - `owner`: the target whose directory and library a synthesis target shares.
 - `order`: the position in every list of targets.
 - `lean_lib`: the library in the root lakefile.toml.
@@ -76,6 +77,9 @@ class Checker:
         self.core, self.targets = load_registry(repo / "maint/targets")
         self.hosts = [t for t in self.targets if t.get("kind") == "host"]
         self.packages = [t for t in self.hosts if not t.get("standalone")]
+        self.embedded = [
+            t for t in self.hosts if not t.get("standalone") or t.get("embed")
+        ]
         self.synthesis = [t for t in self.targets if t.get("kind") == "synthesis"]
         self.cli_only = self.synthesis + [t for t in self.hosts if t.get("standalone")]
 
@@ -134,13 +138,14 @@ class Checker:
                     "secondary": list,
                     "ci_depends": list,
                     "standalone": bool,
+                    "embed": bool,
                 }
             for key, value in target.items():
                 if key not in keys:
                     self.fail(where, f"unknown key {key!r}")
                 elif type(value) is not keys[key]:
                     self.fail(where, f"{key!r} is not a {keys[key].__name__}")
-            for key in keys.keys() - target.keys() - {"owner"}:
+            for key in keys.keys() - target.keys() - {"owner", "embed"}:
                 self.fail(where, f"missing key {key!r}")
 
     def check_registry(self) -> None:
@@ -243,7 +248,7 @@ class Checker:
         found = re.findall(
             r'^  \{name := "([^"]+)"', table[1] if table else "", re.MULTILINE
         )
-        self.same(file, "languages", found, [t["id"] for t in self.packages])
+        self.same(file, "languages", found, [t["id"] for t in self.embedded])
 
     # The build and the tests
 
@@ -435,19 +440,27 @@ class Checker:
             file,
             "LANG_TO_DIR",
             [f"{k}: {v}" for k, v in values.get("LANG_TO_DIR", {}).items()],
-            [f"{t['id']}: {t['dir']}" for t in self.packages],
+            [f"{t['id']}: {t['dir']}" for t in self.embedded],
         )
         self.same(
             file,
             "CLI_ONLY_READMES",
             set(values.get("CLI_ONLY_READMES", [])),
-            {t["dir"] for t in self.cli_only if "owner" not in t},
+            {
+                t["dir"]
+                for t in self.cli_only
+                if "owner" not in t and not t.get("embed")
+            },
         )
         self.same(
             file,
             "NON_HOST_GUIDES",
             set(values.get("NON_HOST_GUIDES", [])) - {"generate-guide.md"},
-            {t["guide"].removeprefix("docs/") for t in self.cli_only},
+            {
+                t["guide"].removeprefix("docs/")
+                for t in self.cli_only
+                if not t.get("embed")
+            },
         )
         file = "maint/check-skills.py"
         values = self.constants(file)

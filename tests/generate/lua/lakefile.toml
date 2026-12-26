@@ -1,0 +1,7 @@
+name = "lua-generation"
+
+[[lean_lib]]
+name = "Choice"
+
+[[lean_lib]]
+name = "Same"

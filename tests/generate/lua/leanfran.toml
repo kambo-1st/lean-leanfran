@@ -1,0 +1,5 @@
+[[generate]]
+lang = "lua"
+lake-dir = "lua"
+output-dir = "lua/generated"
+modules = ["Choice", "Same"]

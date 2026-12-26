@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-leanfran=$(realpath "${1:?usage: maint/test-generate.sh <path to leanfran> <rust|python|go|typescript|php|clojure|c|java|ruby|swift|csharp|elixir|kotlin|dart|zig|cpp>}")
-lang=${2:?usage: maint/test-generate.sh <path to leanfran> <rust|python|go|typescript|php|clojure|c|java|ruby|swift|csharp|elixir|kotlin|dart|zig|cpp>}
+leanfran=$(realpath "${1:?usage: maint/test-generate.sh <path to leanfran> <rust|python|go|typescript|php|clojure|c|java|ruby|swift|csharp|elixir|kotlin|dart|zig|cpp|lua>}")
+lang=${2:?usage: maint/test-generate.sh <path to leanfran> <rust|python|go|typescript|php|clojure|c|java|ruby|swift|csharp|elixir|kotlin|dart|zig|cpp|lua>}
 root=$(cd "$(dirname "$0")/.." && pwd)
 export LEANFRAN_CLI="$leanfran"
 fixtures="$root/tests/generate"
@@ -22,7 +22,7 @@ expect_status() {
 }
 
 case "$lang" in
-    rust|python|go|typescript|php|clojure|c|java|ruby|swift|csharp|elixir|kotlin|dart|zig|cpp) ;;
+    rust|python|go|typescript|php|clojure|c|java|ruby|swift|csharp|elixir|kotlin|dart|zig|cpp|lua) ;;
     *) fail "unknown language: $lang" ;;
 esac
 
@@ -52,7 +52,7 @@ expect_error "$table"'path = "p"\nmodules = [""]\n' "leanfran.toml:6:12: error: 
 expect_error "$table"'path = "p"\nmodules = [{name = "Choice", as = "../choice"}]\n' \
     "leanfran.toml:6:12: error: 'as' must name an output inside 'output-dir'"
 expect_error "${table/rust/no_such_lang}"'path = "p"\nmodules = ["A"]\n' \
-    "leanfran.toml:2:8: error: 'lang' must be one of rust, python, go, typescript, php, clojure, c, java, ruby, swift, csharp, elixir, kotlin, dart, zig, cpp, elisp, got 'no_such_lang'"
+    "leanfran.toml:2:8: error: 'lang' must be one of rust, python, go, typescript, php, clojure, c, java, ruby, swift, csharp, elixir, kotlin, dart, zig, cpp, elisp, lua, got 'no_such_lang'"
 expect_error "$table"'modules = ["A"]\n' "leanfran.toml:1:1: error: 'path' is required"
 expect_error "$table"'path = "p"\nmodules = ["A"]\nmodule = "A"\n' "leanfran.toml:7:1: error: unknown key 'module'"
 expect_error '[[generate]]\nlang = "rust"\nlake-dir = "."\nout-dir = "out"\npath = "p"\nmodules = ["A"]\n' \
@@ -60,7 +60,7 @@ expect_error '[[generate]]\nlang = "rust"\nlake-dir = "."\nout-dir = "out"\npath
 expect_error "$table"'path = "p"\nmodules = "A"\n' "leanfran.toml:6:11: error: 'modules' must be an array"
 expect_error "$table"'path = "p"\nmodules = [{ name = "A", like = "b" }]\n' "leanfran.toml:6:26: error: unknown key 'like'"
 expect_error "$table"'path = "p"\nmodules = ["A"]\n\n[embed.no_such_lang]\n' \
-    "leanfran.toml:8:1: error: 'no_such_lang' is not a language of [embed]; expected rust, python, typescript, clojure, php, go, c, java, ruby, swift, csharp, elixir, kotlin, dart, zig, cpp"
+    "leanfran.toml:8:1: error: 'no_such_lang' is not a language of [embed]; expected rust, python, typescript, clojure, php, go, c, java, ruby, swift, csharp, elixir, kotlin, dart, zig, cpp, lua"
 for bad_out in "../out" "/tmp/out"; do
     expect_error "${table/\"out\"/\"$bad_out\"}"'path = "p"\nmodules = ["A"]\n' \
         "leanfran.toml:4:14: error: expected a path inside the project, got '$bad_out'"
@@ -292,6 +292,30 @@ status=0
 cat generate.err >&2
 [[ $status == 0 ]] || fail "leanfran generate exited with status $status"
 modules=$(grep -oE '"module":"[^"]+"' summary.json | cut -d '"' -f 4 | paste -sd ' ' -)
+if [[ $lang == lua ]]; then
+    # The Lua adapter accepts scalar signatures. Compare project and direct
+    # emission with the same module layout as the common Same fixture.
+    [[ $modules == 'Choice Same' ]] || fail "unexpected Lua modules: $modules"
+    cd lua
+    lake env "$leanfran" --lang lua module generate --module-name Same --output-dir direct > direct.json
+    diff -r direct generated/same || fail 'lua/generated/same differs from module generate'
+    cat > batch.json <<'JSON'
+[{"module":"Choice","roots":["Choice.missing"],"output_dir":"invalid"},
+ {"module":"Same","output_dir":"valid"}]
+JSON
+    expect_status 254 lake env "$leanfran" --lang lua module generate --batch batch.json
+    diff -r valid generated/same || fail 'a failing batch job changed the following Lua job'
+    for name in choice same; do
+        dir=generated/$name
+        lake env "$leanfran" --lang lua build --output-dir "$dir"
+        leanlib=$(lean --print-prefix)/lib/lean
+        cc -std=c11 -O2 -fPIC -shared -I"${LUA_INC:-$LUA_SRC}" -I"$dir" "$dir/${name}_lua.c" \
+            "$dir/lib$name.a" -L"$leanlib" -Wl,-rpath,"$leanlib" -lleanshared -o "$name.so"
+    done
+    lua -e 'assert(require("same").twice(-3) == -1); assert(require("choice").choose(false, "x", "λ") == "λ")'
+    echo "test-generate.sh: Lua scalar modules, project generation and failing batch jobs passed"
+    exit 0
+fi
 expected='Choice Settings Deep Deep.Inner Report Shapes.Area Shapes Choice Same Nested'
 if [[ $lang == rust ]]; then
     expected='Choice Settings Deep Deep.Inner Report Shapes Shapes.Area Choice Same Nested'

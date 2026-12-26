@@ -36,7 +36,7 @@ modules = [
 
 | Key | Required | Meaning |
 |---|---|---|
-| `lang` | yes | `rust`, `python`, `go`, `typescript`, `php`, `clojure`, `c`, `java`, `ruby`, `swift`, `csharp`, `elixir`, `kotlin`, `dart`, `zig`, or `cpp` |
+| `lang` | yes | `rust`, `python`, `go`, `typescript`, `php`, `clojure`, `c`, `java`, `ruby`, `swift`, `csharp`, `elixir`, `kotlin`, `dart`, `zig`, `cpp`, `elisp`, or `lua` |
 | `lake-dir` | yes | The Lake package that holds the modules |
 | `output-dir` | yes | The directory of the generated code |
 | `path` | Rust, Python, Go, PHP, Clojure, Java, Ruby, Swift, C#, Elixir, Kotlin, and C++ | The Rust module path, Python package, Go import path, PHP namespace, Clojure namespace prefix, Java package prefix, Ruby module prefix, Swift target module name, Elixir module prefix, C# namespace, Kotlin package, or C++ namespace. TypeScript, C, Dart, and Zig tables reject it |
@@ -69,6 +69,7 @@ An entry of `modules` is one of:
 | Dart | The last component in snake case, `Shop.LineItem` → `line_item` | `<output-dir>/<name>.dart` | A relative import between the generated files, including the `.dart` extension |
 | Zig | The last component in snake case, `Shop.LineItem` → `line_item` | `<output-dir>/<name>.zig` | A relative import between the generated files, `<name>.zig` |
 | C++ | The last component in snake case, `Shop.LineItem` → `line_item` | `<output-dir>/<name>.hpp` and `<output-dir>/<name>.cpp` | `<header>#<namespace>` (for example `../common/money.hpp#common::money`) |
+| Lua | The last component in snake case | `<output-dir>/<name>/` contains the C API and `<name>_lua.c` | Unsupported |
 
 For PHP, map the `path` namespace to `output-dir` in Composer's PSR-4 configuration. Use a TOML literal string such as `path = 'App\Lean'` for the namespace. The module name in the table, after applying `as`, determines the subdirectory, namespace suffix, and facade name. Supply an `as` value with a valid PHP identifier when the default name cannot be used.
 
@@ -327,6 +328,7 @@ clang = "clang++"
 | `sources` of [`[embed.cpp]`](cpp-guide.md#configuration) | `["**/*.cpp", "**/*.cc", "**/*.cxx", "**/*.hpp", "**/*.hh", "**/*.hxx"]` | The patterns of the C++ files to scan. The output directory and `.git`, `.lake` and `.leanfran` are left out |
 | `output-dir`, `namespace` of `[embed.cpp]` | `"leanfran-cpp"`, `"lean"` | The output directory and the outer C++ namespace for embedded blocks |
 | `compile-commands`, `cxxflags`, `clang` of `[embed.cpp]` | `"compile_commands.json"`, `[]`, `"clang++"` | Compilation database, fallback compiler flags, and Clang executable for `LEANFRAN_MODEL` |
+| `sources` of [`[embed.lua]`](lua-guide.md#configuration) | `["**/*.lua"]` | Lua sources with embedded Lean blocks and model directives |
 | `paths` of [`[embed.rust]`](rust-guide.md#configuration) | `["."]` | The directories of the crates |
 
 For Java, `sync` compiles the annotated Lean modules with the matching JDK host JAR and emits Java sources under the block's package directory. `check` translates pure static `@Model` and `@Ensure` methods with the JDK compiler API, verifies their obligations and the blocks' Lean theorems, and records `@[csimp]` replacements for proved unconditional refinements.

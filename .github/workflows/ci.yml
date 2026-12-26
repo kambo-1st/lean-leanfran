@@ -303,6 +303,18 @@ jobs:
       NIX_SHELL: cpp
     steps: *check-steps
 
+  check-lua:
+    name: make check (Lua)
+    needs: [changes, build-compiler-linux, check-cpp-verification]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.build-compiler-linux.result == 'success' && contains(fromJSON(needs.changes.outputs.backends), 'Lua') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BACKEND: Lua
+      TARGET: check
+      NIX_SHELL: lua
+    steps: *check-steps
+
   # Lane 4
   check-php:
     name: make check (PHP)

@@ -264,7 +264,14 @@ def compileCObjects (lean : LeanInstall) (tmp : FilePath)
     | .ok obj => return obj
     | .error err => throw err
 
-def build (generatorVersion : String) (dir out : FilePath) (shared : Bool := false) : ExceptT String IO Unit := do
+/-- A host backend may redirect calls in the Lake modules and the generated export module. -/
+structure BuildHooks where
+  objects : Workspace → Array (Lake.Module × FilePath) → FilePath → ExceptT String IO (Array FilePath) :=
+    fun _ modules _ => pure (modules.map (·.2))
+  rewrite : String → Except String (Option String) := fun _ => pure none
+
+def build (generatorVersion : String) (dir out : FilePath) (shared : Bool := false)
+    (hooks : Option BuildHooks := none) : ExceptT String IO Unit := do
   unless ← out.isDir do throw s!"not a directory: {out}"
   let out ← IO.FS.realPath out
   let path := out / "leanfran.json"
@@ -275,7 +282,7 @@ def build (generatorVersion : String) (dir out : FilePath) (shared : Bool := fal
     throw s!"{path}: invalid prefix or module"
   let ws ← loadWorkspace dir
   let mod ← findModule ws target
-  let objects := (← moduleObjects ws mod).map (·.2)
+  let modules ← moduleObjects ws mod
   let lean := ws.lakeEnv.lean
   let flags ← moduleLinkFlags ws mod
   let tmp ← IO.FS.createTempDir
@@ -299,6 +306,11 @@ def build (generatorVersion : String) (dir out : FilePath) (shared : Bool := fal
       cmd := lean.lean.toString
       env := envVars
       args := #["-R", out.toString, "-c", generated.toString, (exportPath target out).toString]}
+    let objects ← match hooks with
+      | none => pure (modules.map (·.2))
+      | some host => do
+        if let some source ← host.rewrite (← IO.FS.readFile generated) then IO.FS.writeFile generated source
+        host.objects ws modules tmp
     let native ← compileCObjects lean tmp (runtimeSources ++ #[
       (generated, s!"leanfran_{target.cPrefix}_export", false),
       (out / s!"{target.cPrefix}.c", s!"leanfran_{target.cPrefix}_wrapper", true),

@@ -204,3 +204,13 @@ text = true
 [[lean_lib]]
 name = "LeanElisp"
 srcDir = "langs/Elisp"
+
+[[lean_lib]]
+name = "LeanLua"
+srcDir = "langs/Lua"
+needs = ["luaSupport"]
+
+[[input_dir]]
+name = "luaSupport"
+path = "langs/Lua/support"
+text = true

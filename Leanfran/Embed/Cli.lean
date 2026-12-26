@@ -59,6 +59,10 @@ def syncCommand (backend : Backend) (ctx : Context) (check require : Bool) : Exc
   let savedSection? ← ExceptT.mk (pure (lock.section? backend.lang))
   let (scan, state) ← scanProject backend ctx
   let saved := savedSection?.getD {}
+  if check && require && backend.requireRetained then
+    for f in saved.functions do
+      unless scan.functions.any (·.id == f.id) do
+        throw (.content s!"{f.source}: missing function {f.id} from {Verify.lockName}")
   let synced ← Sync.sync backend ctx state scan saved (scanProject backend ctx)
   let moved := scan.functionsError.isSome || (synced.changed && (check || saved.functions.any (!·.csimp.isEmpty)))
   let (scan, state) ← if moved then scanProject backend ctx else pure (scan, state)

@@ -1,0 +1,8 @@
+name = "luaWidth"
+version = "0.1.0"
+defaultTargets = ["LeanLuaEmbed"]
+
+[[lean_lib]]
+name = "LeanLuaEmbed"
+srcDir = ".leanfran/lua/workspace"
+globs = ["LeanLuaEmbed.+"]

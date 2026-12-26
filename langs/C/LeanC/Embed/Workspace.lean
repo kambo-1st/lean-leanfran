@@ -29,7 +29,7 @@ private unsafe def readReplacements (ws : Workspace) (dir : FilePath) : IO (Arra
   Csimp.replacements (← Lean.importModules #[{module := Csimp.library.toName}] {} (loadExts := true))
 
 /-- The objects of the modules, in which the calls of the replaced specs run the C functions. -/
-private def replacedObjects (ws : Workspace) (modules : Array (Lake.Module × FilePath)) (scratch : FilePath)
+def replacedObjects (ws : Workspace) (modules : Array (Lake.Module × FilePath)) (scratch : FilePath)
     (replacements : Array Csimp.Replacement) : ExceptT String IO (Array FilePath) := do
   if replacements.isEmpty then return modules.map (·.2)
   let sources ← moduleSources ws (modules.map (·.1))

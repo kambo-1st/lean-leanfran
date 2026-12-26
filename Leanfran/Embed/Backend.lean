@@ -17,6 +17,8 @@ structure Backend where
   translate : Context → State → TranslateInput → IO (Except Failure Translation)
   fresh : Scan → Function → LockFunction → Bool := fun _ _ _ => true
   lakefile : String
+  /-- In strict checks, require every function of the previous lock to be present. -/
+  requireRetained : Bool := false
   supportFiles : Array WorkspaceFile
   csimp : String
   ownedDirs : Array FilePath

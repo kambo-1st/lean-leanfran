@@ -39,6 +39,7 @@ CLI_ONLY_LANGUAGES = (
     "verilog",
     "sql",
     "elisp",
+    "lua",
 )
 ALL_CLI_LANGUAGES = LANGUAGES + CLI_ONLY_LANGUAGES
 WRAPPER_PREFIXES = ("uv run", "pnpm exec", "npx -y", "npx")
@@ -267,7 +268,7 @@ class Checker:
                     "Main.lean", "'wasm' missing from `leanfran --help` --lang synopsis"
                 )
 
-        # 2. Verify LANGUAGES against `Leanfran/Config.lean` `def languages : Array Language`.
+        # 2. Hosts without a runtime package can also use `Leanfran/Config.lean` `def languages : Array Language`.
         config_path = self.repo / "Leanfran" / "Config.lean"
         config_text = config_path.read_text(encoding="utf-8")
         m_cfg = re.search(
@@ -283,10 +284,17 @@ class Checker:
             config_langs = tuple(
                 re.findall(r'^  \{name := "([a-z0-9-]+)"', m_cfg.group(1), re.MULTILINE)
             )
-            if config_langs != LANGUAGES:
+            embedded = LANGUAGES + tuple(
+                lang
+                for lang in CLI_ONLY_LANGUAGES
+                if tomllib.loads(
+                    (self.repo / "maint/targets" / f"{lang}.toml").read_text()
+                ).get("embed")
+            )
+            if config_langs != embedded:
                 self.fail(
                     "maint/check-skills.py",
-                    f"LANGUAGES {LANGUAGES} != Leanfran/Config.lean {config_langs}",
+                    f"Embedded languages {embedded} != Leanfran/Config.lean {config_langs}",
                 )
 
         # 3. Verify `langs/TypeScript/src/mcp.ts` language set & test runners match LANGUAGES.
@@ -310,7 +318,7 @@ class Checker:
             if mcp_langs != LANGUAGES:
                 self.fail(
                     "langs/TypeScript/src/mcp.ts",
-                    f"MCP languages {mcp_langs} != Leanfran/Config.lean {LANGUAGES}",
+                    f"MCP languages {mcp_langs} != package languages {LANGUAGES}",
                 )
         runner_block = re.search(
             r"function testRunnerForLang\b.*?\n\}",

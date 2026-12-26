@@ -42,13 +42,13 @@ secondary() {
     fi
 }
 
-all='["Rust","Python","TypeScript","Clojure","PHP","Go","C","Java","Ruby","Swift","CSharp","Elixir","Kotlin","Dart","Zig","Cpp","Elisp"]'
+all='["Rust","Python","TypeScript","Clojure","PHP","Go","C","Java","Ruby","Swift","CSharp","Elixir","Kotlin","Dart","Zig","Cpp","Elisp","Lua"]'
 test "$(bash maint/ci-backends.sh --all)" = "$all"
 test "$(bash maint/ci-backends.sh </dev/null)" = '[]'
 check '["Rust"]' langs/Rust/crates/example.rs
 check '["Python","Clojure"]' langs/Python/src/fixture.py maint/Clojure/test-diff.sh
 check '["Python","PHP"]' langs/Python/LeanPython/RuntimeExterns.lean
-check '["C"]' langs/C/support/leanfran.c
+check '["C","Lua"]' langs/C/support/leanfran.c
 check '["Go","C"]' langs/Go/LeanGo/Emit.lean
 check '["PHP","Go"]' langs/PHP/LeanPhp/RuntimeExterns.lean
 check '["TypeScript","Go"]' $'langs/TypeScript/file with\nnewline.ts'
@@ -72,7 +72,8 @@ check '["Dart"]' langs/Dart/LeanDart.lean maint/Dart/test-diff.sh docs/dart-guid
 check '["Zig"]' langs/Zig/LeanZig.lean maint/Zig/test-diff.sh docs/zig-guide.md docs/zig-development.md
 check '["Cpp"]' langs/Cpp/LeanCpp.lean maint/Cpp/test-core.sh docs/cpp-guide.md docs/cpp-development.md
 check '["Elisp"]' langs/Elisp/LeanElisp.lean maint/Elisp/test.sh docs/elisp-guide.md docs/elisp-development.md
-check '["C","Cpp"]' langs/C/LeanC/Verify/Flags.lean
+check '["Lua"]' langs/Lua/LeanLua/Cli.lean maint/Lua/test-native.sh docs/lua-guide.md docs/lua-development.md
+check '["C","Cpp","Lua"]' langs/C/LeanC/Verify/Flags.lean
 check '[]' langs/Verilog/LeanVerilog.lean maint/Verilog/test-diff.sh docs/verilog-development.md
 check '["Python"]' langs/Verilog/LeanVerilog.lean langs/Python/src/fixture.py
 test "$(bash maint/ci-backends.sh --verilog </dev/null)" = false

@@ -1,0 +1,13 @@
+name = "leanfran-lua"
+defaultTargets = ["LeanLuaTest"]
+
+[[require]]
+name = "leanfran"
+path = "../.."
+
+[[lean_lib]]
+name = "LeanLuaTest"
+globs = ["LeanLuaTest.+"]
+
+[[lean_lib]]
+name = "support"

@@ -332,6 +332,7 @@ jobs:
           - dir: Dart
           - dir: Zig
           - dir: Elisp
+          - dir: Lua
           - dir: Cpp
             target: check-runtime
             nix-shell: cpp

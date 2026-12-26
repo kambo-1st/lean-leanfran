@@ -196,6 +196,16 @@
             pkgs.gcc
             pkgs.clang
           ];
+          lua549 = pkgs.stdenv.mkDerivation {
+            pname = "lua";
+            version = "5.4.9";
+            src = pkgs.fetchurl {
+              url = "https://www.lua.org/ftp/lua-5.4.9.tar.gz";
+              hash = "sha256-IzW2xYKlJlT5RhK/ENL0ZygF0FMpqmVosdjNnlxvuOY=";
+            };
+            makeFlags = [ "INSTALL_TOP=$(out)" ];
+            buildFlags = [ "linux" ];
+          };
           cTools = [
             pkgs.go
             pkgs.clang-tools
@@ -466,6 +476,16 @@
             go126 = pkgs.mkShell { packages = common ++ goTools pkgs.go_1_26; };
             # The part of `c` that builds the compiler. maint/ci-lake-key.sh gives the same key in both shells.
             compiler = pkgs.mkShell { packages = common ++ cCompilers; };
+            lua = pkgs.mkShell {
+              packages = common ++ [
+                lua549
+                pkgs.python3
+                pkgs.pkg-config
+                pkgs.ruff
+              ];
+              LUA_INC = "${lua549}/include";
+              LUA_LIB = "${lua549}/lib/liblua.a";
+            };
             c = pkgs.mkShell { packages = common ++ cTools; };
             wasm = pkgs.mkShell {
               packages = common ++ [

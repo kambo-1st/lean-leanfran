@@ -76,6 +76,7 @@ LANG_TO_DIR = {
     "dart": "Dart",
     "zig": "Zig",
     "cpp": "Cpp",
+    "lua": "Lua",
 }
 
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")

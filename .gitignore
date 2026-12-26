@@ -113,3 +113,9 @@
 /langs/Cpp/build/
 
 /langs/Elisp/.lake/
+
+/langs/Lua/**/.leanfran/
+/langs/Lua/**/.lake/
+/langs/Lua/**/__pycache__/
+/langs/Lua/samples/*/out/
+/langs/Lua/samples/*/lake-manifest.json

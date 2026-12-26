@@ -47,6 +47,8 @@ leanfran brings Lean 4 to Rust, Python, TypeScript, Clojure, PHP, Go, C, Java, R
 
 [Emacs Lisp](docs/elisp-guide.md) is the seventeenth host language. It generates standalone files for Emacs 27+ and calls host functions through typed externs.
 
+[Lua](docs/lua-guide.md) embeds Lean specifications in Lua comments and verifies a subset of stock Lua 5.4.9 bytecode. The [width sample](langs/Lua/samples/width/width.lua) pairs a Lua function with its [Lean proofs](langs/Lua/samples/width/lean/Proofs/Width.lean). Verify a function or a table of named functions over integers, booleans and UTF-8 strings, including [nested calls to local helpers](maint/Lua/fixtures/functions.lua). After a refinement proof, [generated modules](docs/lua-guide.md#generated-code) can call Lua directly from compiled Lean functions. Seeded property tests still compare Lua with the original Lean definitions.
+
 Three more targets compile Lean without a host-language package:
 
 - The [WebAssembly target](docs/wasm-guide.md) builds pure Lean functions for Node, browsers, and module Workers. It generates an ES module and TypeScript declarations with exact integers, Unicode strings, and typed arrays. Run `nix run github:conao3/lean-leanfran#wasm -- build --help` for the options.
@@ -166,6 +168,7 @@ All outputs above were captured directly from release `v0.27.1` with Lean 4.35.0
 | Go | [pkg.go.dev](https://pkg.go.dev/github.com/conao3/leanfran-go) \| [Quick start](langs/Go/README.md) | `leanfran.Lean`, `//leanfran:model` | 2-word `rt.V`, RC in-place arrays | [Guide](docs/go-guide.md) \| [Samples](langs/Go/samples/) |
 | C | [Git tags](https://github.com/conao3/lean-leanfran/tags) \| [Quick start](langs/C/README.md) | `/* leanfran:lean */`, `LF_MODEL` | Lean C emitter, pkg-config, Make, CMake | [Guide](docs/c-guide.md) \| [Samples](langs/C/samples/) |
 | C++ | [Git tags](https://github.com/conao3/lean-leanfran/tags) \| [Quick start](langs/Cpp/README.md) | `LEANFRAN_BLOCK`, `LEANFRAN_MODEL` | Pure C++20 runtime (`leanfran::cpp`), JSON Schema, CMake / Make / pkg-config | [Guide](docs/cpp-guide.md) \| [Samples](langs/Cpp/samples/) |
+| Lua | [Quick start](langs/Lua/README.md) | `--[[leanfran:lean`, `-- leanfran:model` | Stock Lua 5.4.9, bytecode verification and optional C adapter | [Guide](docs/lua-guide.md) \| [Samples](langs/Lua/samples/) |
 | Clojure | [Clojars](https://clojars.org/io.github.conao3/leanfran) \| [Quick start](langs/Clojure/README.md) | `deflean`, `leanfran.typed/verify` | JVM namespaces, Malli, REPL `check!` | [Guide](docs/clojure-guide.md) \| [Samples](langs/Clojure/samples/README.md) |
 | Java | [Maven Central](https://central.sonatype.com/artifact/io.github.conao3/leanfran-java) \| [Quick start](langs/Java/README.md) | `@LeanBlock`, `@Model` | JDK 21, records, sealed interfaces, validated JSON, immutable bytes, IO, host-function verification | [Guide](docs/java-guide.md) \| [Samples](langs/Java/samples/) |
 | Ruby | [RubyGems](https://rubygems.org/gems/leanfran) \| [Quick start](langs/Ruby/README.md) | `Leanfran.lean`, `model` | Ruby 3.4+, immutable values, JSON Schema, IO, Prism models | [Guide](docs/ruby-guide.md) \| [Samples](langs/Ruby/samples/) |
@@ -181,7 +184,7 @@ All outputs above were captured directly from release `v0.27.1` with Lean 4.35.0
 
 | Task | Guide |
 | --- | --- |
-| Embed Lean blocks and verify host functions | [Rust](docs/rust-guide.md), [Python](docs/python-guide.md), [TypeScript](docs/typescript-guide.md), [Clojure](docs/clojure-guide.md), [PHP](docs/php-guide.md), [Go](docs/go-guide.md), [C](docs/c-guide.md), [Java](docs/java-guide.md), [Ruby](docs/ruby-guide.md), [Swift](docs/swift-guide.md), [C#](docs/csharp-guide.md), [Elixir](docs/elixir-guide.md), [Kotlin](docs/kotlin-guide.md), [Dart](docs/dart-guide.md), [Zig](docs/zig-guide.md), [C++](docs/cpp-guide.md) |
+| Embed Lean blocks and verify host functions | [Rust](docs/rust-guide.md), [Python](docs/python-guide.md), [TypeScript](docs/typescript-guide.md), [Clojure](docs/clojure-guide.md), [PHP](docs/php-guide.md), [Go](docs/go-guide.md), [C](docs/c-guide.md), [Java](docs/java-guide.md), [Ruby](docs/ruby-guide.md), [Swift](docs/swift-guide.md), [C#](docs/csharp-guide.md), [Elixir](docs/elixir-guide.md), [Kotlin](docs/kotlin-guide.md), [Dart](docs/dart-guide.md), [Zig](docs/zig-guide.md), [C++](docs/cpp-guide.md), [Lua](docs/lua-guide.md) |
 | Share Lake modules across languages | [Generate from the project file](docs/generate-guide.md) |
 | Build for Wasm, hardware, or SQL | [WebAssembly target](docs/wasm-guide.md), [Verilog target](docs/verilog-guide.md), [SQL target](docs/sql-guide.md) |
 | Develop a backend | [Backend development guides](CONTRIBUTING.md#backend-development), [Adding a language](docs/add-language.md) |
@@ -190,7 +193,7 @@ All outputs above were captured directly from release `v0.27.1` with Lean 4.35.0
 
 - **Proved Lean modules in your application.** Write pure core logic and correctness theorems once in Lean 4, compile them to native source files, and call them with zero Lean dependency at runtime.
 - **Validated data at the boundary.** Lean structures, inductive types, and proof fields compile into runtime validators so invariants assumed by proofs are enforced on untrusted inputs.
-- **Verified host functions with `csimp` replacement.** Translate supported Rust, Python, TypeScript, Clojure, PHP, Go, C, Java, Ruby, Swift, C#, Elixir, Kotlin, Dart, Zig, or C++ functions to Lean, shrink bugs with deterministic random tests, prove obligations under `lean/Proofs/`, and let generated code call the proved native implementation directly.
+- **Verified host functions with `csimp` replacement.** Translate supported Rust, Python, TypeScript, Clojure, PHP, Go, C, Java, Ruby, Swift, C#, Elixir, Kotlin, Dart, Zig, C++, or Lua functions to Lean, shrink bugs with deterministic random tests, prove obligations under `lean/Proofs/`, and let generated code call the proved native implementation directly.
 
 ## Use with AI coding agents
 
@@ -239,6 +242,7 @@ Install the compiler (`leanfran`) and Lean 4.35.0 (`lean` and `lake` on `PATH`):
 - **Dart 3.14.3+ (64-bit native VM):** Add `leanfran` from pub.dev with `dart pub add leanfran:<version>`. See [Dart installation](docs/dart-guide.md#install) for source checkouts.
 - **Zig 0.17.1:** Run `zig fetch --save git+https://github.com/conao3/leanfran-zig#v<version>` and call `setup` of the package in `build.zig`. See [Zig installation](docs/zig-guide.md#install) for `build.zig` and source checkouts.
 - **C++20 (GCC 14+ or Clang 17+):** Fetch `leanfran::cpp` with CMake `FetchContent` (`SOURCE_SUBDIR langs/Cpp`), or install with `cmake --install` for `find_package(leanfran_cpp CONFIG REQUIRED)` and `pkg-config --cflags --libs leanfran-cpp`. See [C++ installation](docs/cpp-guide.md#install).
+- **Lua 5.4.9** uses the compiler and Python 3.10+ for verification. See [Lua installation](docs/lua-guide.md#install).
 
 Match the compiler release and the host package release.
 

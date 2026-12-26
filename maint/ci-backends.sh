@@ -38,7 +38,7 @@ verilog=false
 sql=false
 if [[ ${1:-} == --verilog ]]; then verilog=true; fi
 if [[ ${1:-} == --sql ]]; then sql=true; fi
-all='["Rust","Python","TypeScript","Clojure","PHP","Go","C","Java","Ruby","Swift","CSharp","Elixir","Kotlin","Dart","Zig","Cpp","Elisp"]'
+all='["Rust","Python","TypeScript","Clojure","PHP","Go","C","Java","Ruby","Swift","CSharp","Elixir","Kotlin","Dart","Zig","Cpp","Elisp","Lua"]'
 if [[ ${1:-} == --all ]]; then
     printf '%s\n' "$all"
     exit
@@ -68,6 +68,7 @@ while IFS= read -r -d '' path; do
         docs/dart-guide.md | docs/dart-development.md) selected[Dart]=1 ;;
         docs/zig-guide.md | docs/zig-development.md) selected[Zig]=1 ;;
         docs/elisp-guide.md | docs/elisp-development.md) selected[Elisp]=1 ;;
+        docs/lua-guide.md | docs/lua-development.md) selected[Lua]=1 ;;
         docs/cpp-guide.md | docs/cpp-development.md) selected[Cpp]=1 ;;
         docs/verilog-*.md | langs/Verilog/* | maint/Verilog/*) selected[Verilog]=1 ;;
         docs/sql-*.md | langs/SQL/* | maint/SQL/*) selected[SQL]=1 ;;
@@ -79,7 +80,7 @@ while IFS= read -r -d '' path; do
             backend=${path#*/}
             backend=${backend%%/*}
             case "$backend" in
-                Rust|Python|TypeScript|Clojure|PHP|Go|C|Java|Ruby|Swift|CSharp|Elixir|Kotlin|Dart|Zig|Cpp|Elisp) selected[$backend]=1 ;;
+                Rust|Python|TypeScript|Clojure|PHP|Go|C|Java|Ruby|Swift|CSharp|Elixir|Kotlin|Dart|Zig|Cpp|Elisp|Lua) selected[$backend]=1 ;;
                 *) everything ;;
             esac
             ;;
@@ -90,7 +91,8 @@ while IFS= read -r -d '' path; do
         langs/PHP/* | langs/TypeScript/*) selected[Go]=1 ;; # Go checks PHP externs and TypeScript schemas.
         langs/Java/* | maint/Java/*) selected[Kotlin]=1 ;; # Kotlin builds on the runtime and the externs of Java.
         langs/Python/LeanPython/RuntimeExterns.lean) selected[PHP]=1 ;; # PHP checks Python extern coverage.
-        langs/C/LeanC/Verify/Flags.lean) selected[Cpp]=1 ;; # C++ checks stopping-sanitizer and layout flag parity.
+        langs/C/LeanC/Verify/Flags.lean) selected[Cpp]=1; selected[Lua]=1 ;; # C++ checks stopping-sanitizer and layout flag parity.
+        langs/C/*) selected[Lua]=1 ;;
     esac
 done
 
@@ -105,7 +107,7 @@ fi
 
 separator=
 printf '['
-for backend in Rust Python TypeScript Clojure PHP Go C Java Ruby Swift CSharp Elixir Kotlin Dart Zig Cpp Elisp; do
+for backend in Rust Python TypeScript Clojure PHP Go C Java Ruby Swift CSharp Elixir Kotlin Dart Zig Cpp Elisp Lua; do
     if [[ ${selected[$backend]:-} ]]; then
         printf '%s"%s"' "$separator" "$backend"
         separator=,

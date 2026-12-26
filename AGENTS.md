@@ -5,6 +5,7 @@ This repository contains Lean 4 compiler backends released together as leanfran.
 ## Repository layout
 
 - The backends in `langs/` each have a Lake project. Rust, Python, TypeScript, Clojure, PHP, Go, Java, Ruby, Swift, C#, Elixir, Kotlin, Dart, Zig, and C++ provide emitters, host runtimes, language packages, tests, and samples. `langs/C/` uses Lean's C emitter and runtime and provides C API generation, link configuration, and tests. `langs/Cpp/` provides an independent C++20 emitter, a pure C++20 static runtime (`libleanfran_cpp.a`), tests, and samples, with `scan` and `translate` running inside the `leanfran` compiler binary. `langs/Verilog/` is a hardware synthesis target and has no host runtime, embedded blocks or package. `langs/SQL/` is an SQL synthesis target and has no host runtime, embedded blocks or package. The Wasm target is part of `langs/C/`.
+- `langs/Lua/` verifies returned Lua functions and generates native adapters using the C backend. See [Lua development](docs/lua-development.md).
 - `docs/`: development documentation. Read `CONTRIBUTING.md` and the relevant backend guide before editing a backend.
 - `maint/`: repository maintenance, version management, differential tests and extern-list generators.
 - `.github/`: CI and release automation.

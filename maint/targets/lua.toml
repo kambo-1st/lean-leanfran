@@ -1,0 +1,15 @@
+id = "lua"
+dir = "Lua"
+kind = "host"
+order = 210
+lean_lib = "LeanLua"
+shells = ["lua"]
+guide = "docs/lua-guide.md"
+
+standalone = true
+secondary = []
+ci_depends = ["langs/C/"]
+embed = true
+
+[generator_version]
+lean = { file = "langs/Lua/LeanLua/Cli.lean", pattern = '^def generatorVersion : String := "{generator}"$' }

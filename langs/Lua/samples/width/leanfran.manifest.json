@@ -1,0 +1,20 @@
+{
+  "format": "leanfran-manifest",
+  "version": 1,
+  "languages": {
+    "lua": {
+      "compiler": "5/4.35.0",
+      "require": [],
+      "inputs": "0b609ada71f1a51460a8d7927dcd5be06c475965c9f9c1b34643ab2c939f06df",
+      "blocks": [
+        {
+          "name": "width",
+          "source": "width.lua",
+          "hash": "545b054e2a4e1cb8ac0e801bc71e3059c8731e98c72b7c2b994970172d6ae3f3",
+          "files": []
+        }
+      ],
+      "files": ["leanfran_lua.lua"]
+    }
+  }
+}

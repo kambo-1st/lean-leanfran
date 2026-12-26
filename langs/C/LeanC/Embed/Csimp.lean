@@ -56,6 +56,7 @@ structure Replacement where
   bridge : String
   params : Array (String × Bool)
   result : String
+  deriving ToJson, FromJson
 
 private def cType (type : Lean.Expr) : String :=
   match type.constName? with
@@ -73,6 +74,19 @@ def Replacement.prototype (r : Replacement) (name : String) : String :=
 
 def library := "LeanCCsimp"
 
+/-- The native symbol and calling convention shared by C and Lua bridges. -/
+def replacement? (env : Environment) (spec : Name) (bridge : String) : IO (Option Replacement) := do
+  let get : CoreM _ := Compiler.LCNF.getImpureSignature? spec
+  let (signature?, _) ← get.toIO {fileName := "<C replacements>", fileMap := default} {env}
+  let some signature := signature? | return none
+  if isExtern env spec then return none
+  let symbol := match getExportNameFor? env spec with
+    | some name => name.toString (escape := false)
+    | none => getSymbolStem env spec
+  return some {
+    spec, symbol, bridge, result := cType signature.type
+    params := signature.params.filter (!·.type.isVoid) |>.map fun p => (cType p.type, p.borrow)}
+
 /-- The replacements of an environment that imports the modules `LeanCCsimp`. A spec of `@[extern]` or
     `@[implemented_by]` has no code of its own and stays. -/
 def replacements (env : Environment) : IO (Array Replacement) := do
@@ -84,16 +98,7 @@ def replacements (env : Environment) : IO (Array Replacement) := do
         | .global e | .scoped _ e => e
       let some bridge := getExternNameFor env `c e.toDeclName | continue
       let spec := e.fromDeclName
-      let get : CoreM _ := Compiler.LCNF.getImpureSignature? spec
-      let (signature?, _) ← get.toIO {fileName := "<C replacements>", fileMap := default} {env}
-      let some signature := signature? | continue
-      if isExtern env spec then continue
-      let symbol := match getExportNameFor? env spec with
-        | some name => name.toString (escape := false)
-        | none => getSymbolStem env spec
-      found := found.push {
-        spec, symbol, bridge, result := cType signature.type
-        params := signature.params.filter (!·.type.isVoid) |>.map fun p => (cType p.type, p.borrow)}
+      if let some r ← replacement? env spec bridge then found := found.push r
   return found
 
 private def isIdent (c : Char) : Bool := c.isAlphanum || c == '_'
